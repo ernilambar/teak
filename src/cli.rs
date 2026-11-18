@@ -197,7 +197,7 @@ pub(crate) fn print_help() {
     println!(
         "\
 {name} {version}
-A fast, lightweight text editor
+A fast, native text editor for macOS
 
 Usage:
   {name} [OPTIONS] [PATH]...

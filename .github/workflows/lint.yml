@@ -3,7 +3,16 @@ name: Lint
 on:
   push:
     branches: [main]
+    paths: &paths
+      - "src/**"
+      - "vendor/**"
+      - "patches/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/lint.yml"
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: *paths
 
 permissions:
   contents: read
@@ -18,7 +27,9 @@ env:
 jobs:
   fmt:
     name: rustfmt
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -28,11 +39,17 @@ jobs:
 
   clippy:
     name: clippy
+    # Skip the expensive macOS job when formatting already failed.
+    needs: fmt
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          # PRs restore main's cache; only main writes it, so PR caches never evict it.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo clippy --all-targets --locked -- -D warnings

@@ -1,6 +1,6 @@
 # Teak
 
-A fast, lightweight text editor.
+A fast, native text editor for macOS.
 
 ## Screenshot
 

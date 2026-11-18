@@ -3,6 +3,7 @@ name = "teak"
 version = "0.2.9"
 edition = "2024"
 rust-version = "1.99"
+description = "A fast, native text editor for macOS"
 authors = ["Nilambar Sharma <nilambar@outlook.com>"]
 license = "MIT"
 homepage = "https://nilambar.net/"
@@ -84,7 +85,7 @@ name = "Teak"
 identifier = "net.nilambar.teak"
 icon = ["assets/icon.icns"]
 category = "public.app-category.developer-tools"
-short_description = "A fast, lightweight text editor"
+short_description = "A fast, native text editor for macOS"
 copyright = "Copyright © 2026 Nilambar Sharma"
 osx = { minimum_system_version = "15.0", info_plist_exts = ["assets/Info.plist"] }
 

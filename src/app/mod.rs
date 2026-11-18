@@ -1522,7 +1522,7 @@ impl TeakApp {
                                 .child(WINDOW_TITLE),
                         )
                         .child(format!("Version {}", env!("CARGO_PKG_VERSION")))
-                        .child("A fast, lightweight text editor.")
+                        .child("A fast, native text editor for macOS.")
                         .child(
                             div()
                                 .v_flex()
