@@ -1296,10 +1296,13 @@ impl TeakApp {
                             .find(id)
                             .is_some_and(|tab| *tab.document.editor.read(cx).text() == written);
                         this.finish_save(id, path.clone(), unchanged, cx);
+                        this.chrome.set_live_status(format!("Saved {filename}"));
                         this.reload_settings_if(&path, window, cx);
                         true
                     }
                     Err(error) => {
+                        this.chrome
+                            .set_live_status(format!("Could not save {filename}"));
                         window.push_notification(
                             Notification::error(format!("Could not save {filename}: {error}")),
                             cx,

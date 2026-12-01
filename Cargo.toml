@@ -2,7 +2,7 @@
 name = "teak"
 version = "0.2.9"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 description = "A fast, native text editor for macOS"
 authors = ["Nilambar Sharma <nilambar@outlook.com>"]
 license = "MIT"
@@ -18,7 +18,7 @@ resolver = "2"
 
 [dependencies]
 async-channel = "2"
-gpui-kit = { version = "0.9.0", features = [
+gpui-kit = { version = "0.12.0", features = [
     "tree-sitter",
     "tree-sitter-bash",
     "tree-sitter-css",
@@ -39,7 +39,7 @@ globset = "0.4.20"
 ignore = "0.4.33"
 # Filesystem events for the workspace watcher. Already compiled in through
 # gpui-component's theme watcher, so declaring it adds no crate to the build.
-notify = "8"
+notify = "9"
 # Printing goes through AppKit's NSTextView + NSPrintOperation; GPUI has no
 # print API. `NSEvent` lets a dropped folder read the live Option key, which a
 # platform file-drop event does not carry. The feature list is the smallest set
@@ -76,7 +76,7 @@ ureq = "3.5.0"
 
 # The overlay UI tests render the real app in gpui-kit's headless window.
 [dev-dependencies]
-gpui-kit = { version = "0.9.0", features = ["test-support"] }
+gpui-kit = { version = "0.12.0", features = ["test-support"] }
 
 # Produces the shareable macOS app bundle via `cargo bundle --release`
 # (or ./scripts/bundle.sh). Regenerate the icon with scripts/make-icon.py.
@@ -98,7 +98,6 @@ gpui-kit = { opt-level = 3 }
 gpui-kit-assets = { opt-level = 3 }
 gpui-pre-macros = { opt-level = 3 }
 gpui-pre-platform = { opt-level = 3 }
-rustybuzz = { opt-level = 3 }
 taffy = { opt-level = 3 }
 ttf-parser = { opt-level = 3 }
 

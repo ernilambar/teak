@@ -608,18 +608,17 @@ impl TeakApp {
         .detach();
     }
 
-    fn report_replace(&self, done: &Outcome, window: &mut Window, cx: &mut Context<Self>) {
+    fn report_replace(&mut self, done: &Outcome, window: &mut Window, cx: &mut Context<Self>) {
         let noun = |count: usize, one: &str, many: &str| {
             format!("{count} {}", if count == 1 { one } else { many })
         };
-        window.push_notification(
-            Notification::success(format!(
-                "Replaced {} in {}",
-                noun(done.matches, "match", "matches"),
-                noun(done.files, "file", "files")
-            )),
-            cx,
+        let summary = format!(
+            "Replaced {} in {}",
+            noun(done.matches, "match", "matches"),
+            noun(done.files, "file", "files")
         );
+        self.chrome.set_live_status(summary.clone());
+        window.push_notification(Notification::success(summary), cx);
         let skipped = |names: &[String], why: &str| {
             format!("Skipped {} {why}: {}", names.len(), names.join(", "))
         };

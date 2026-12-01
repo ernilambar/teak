@@ -95,6 +95,8 @@ gpui_kit::actions!(
         ToggleLineNumbers,
         ToggleIndentGuides,
         ToggleFolding,
+        FoldAll,
+        UnfoldAll,
         ToggleAutoClose,
         ToggleSmartIndent,
         ToggleMarkdownPreview,
