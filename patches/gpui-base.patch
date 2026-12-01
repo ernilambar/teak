@@ -41,10 +41,10 @@ index 2929754..734d37f 100644
  ///
  /// The default blinks every 500 ms without an idle timeout.
 diff --git a/src/input/base/element.rs b/src/input/base/element.rs
-index 975bafe..fb4e961 100644
+index 6f2d42b..45a683f 100644
 --- a/src/input/base/element.rs
 +++ b/src/input/base/element.rs
-@@ -808,6 +808,9 @@ impl<M: InputModeKind> TextElement<M> {
+@@ -1408,6 +1408,9 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> TextElement<M, R> {
          cx: &mut App,
      ) -> (Vec<CursorRenderInfo>, Point<Pixels>, Option<usize>, bool) {
          let state = self.state.read(cx);
@@ -54,7 +54,7 @@ index 975bafe..fb4e961 100644
  
          let line_height = last_layout.line_height;
          let visible_range = &last_layout.visible_range;
-@@ -882,7 +885,9 @@ impl<M: InputModeKind> TextElement<M> {
+@@ -1449,7 +1452,9 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> TextElement<M, R> {
              )
          };
  
@@ -65,7 +65,7 @@ index 975bafe..fb4e961 100644
  
          for selection in state.selections.iter() {
              let is_active = selection.id == active_id;
-@@ -934,7 +939,7 @@ impl<M: InputModeKind> TextElement<M> {
+@@ -1494,7 +1499,7 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> TextElement<M, R> {
                          let safety_margin = match last_layout.text_align {
                              TextAlign::Left => RIGHT_MARGIN,
                              TextAlign::Right => px(0.),
@@ -73,8 +73,8 @@ index 975bafe..fb4e961 100644
 +                            TextAlign::Center => cursor_width,
                          };
                          scroll_offset.x = if scroll_offset.x + cursor_pos.x
-                             > (bounds.size.width - line_number_width - safety_margin)
-@@ -994,7 +999,7 @@ impl<M: InputModeKind> TextElement<M> {
+                             > (last_layout.text_width - safety_margin)
+@@ -1533,7 +1538,7 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> TextElement<M, R> {
                          cursor_x,
                          bounds.top() + cursor_pos.y + ((line_height - cursor_height) / 2.),
                      ),
@@ -83,20 +83,20 @@ index 975bafe..fb4e961 100644
                  ),
                  is_active,
              });
-@@ -1013,7 +1018,7 @@ impl<M: InputModeKind> TextElement<M> {
+@@ -1551,7 +1556,7 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> TextElement<M, R> {
+         for info in &mut cursor_infos {
              info.bounds.origin.x += scroll_offset.x;
-             // Right-aligned text keeps the caret inside the viewport edge.
              if last_layout.text_align == TextAlign::Right {
 -                info.bounds.origin.x = info.bounds.origin.x.min(bounds.right() - CURSOR_WIDTH);
 +                info.bounds.origin.x = info.bounds.origin.x.min(bounds.right() - cursor_width);
              }
          }
-         scroll_offset.y =
+ 
 diff --git a/src/input/base/state.rs b/src/input/base/state.rs
-index 051acab..2ea2c7e 100644
+index 75db9cb..a259e05 100644
 --- a/src/input/base/state.rs
 +++ b/src/input/base/state.rs
-@@ -3592,6 +3592,14 @@ impl<M: InputModeKind> InputBaseState<M> {
+@@ -3895,6 +3895,14 @@ impl<M: InputModeKind> InputBaseState<M> {
          self.select_to(head, cx);
      }
  
@@ -112,10 +112,10 @@ index 051acab..2ea2c7e 100644
      /// the programmatic equivalent of Alt-clicking another cursor into the
      /// text.
 diff --git a/src/input/mod.rs b/src/input/mod.rs
-index 2dc7fd0..74259ac 100644
+index d39d984..b122ee4 100644
 --- a/src/input/mod.rs
 +++ b/src/input/mod.rs
-@@ -85,7 +85,7 @@ pub(crate) fn init(cx: &mut App) {
+@@ -93,7 +93,7 @@ pub(crate) fn init(cx: &mut App) {
  
  pub use crate::number_input::{NumberInputEvent, NumberStep};
  pub use base::{InputBase, InputContextMenuCapabilities, InputStyles};

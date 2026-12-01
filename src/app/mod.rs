@@ -54,11 +54,12 @@ use crate::windows::{AppServices, WindowSeed, cascaded_frame};
 use crate::workspace_file;
 use crate::{
     About, BringAllToFront, CheckForUpdates, ClearRecent, CloseWindow, CopyFileName, CopyFilePath,
-    CopyRelativePath, InstallCli, JumpToTab, MinimizeWindow, NewWindow, NextTab,
+    CopyRelativePath, FoldAll, InstallCli, JumpToTab, MinimizeWindow, NewWindow, NextTab,
     OpenDefaultSettings, OpenKeybindings, OpenSettings, OpenThemesFolder, PreviousTab, Print, Quit,
     Refresh, ReopenClosedTab, RevealInFinder, SetTheme, ToggleAutoClose, ToggleFolding,
     ToggleFullScreen, ToggleIndentGuides, ToggleLineNumbers, ToggleMarkdownPreview, ToggleSidebar,
-    ToggleSmartIndent, ToggleWhitespace, ToggleWordWrap, ZoomIn, ZoomOut, ZoomReset, ZoomWindow,
+    ToggleSmartIndent, ToggleWhitespace, ToggleWordWrap, UnfoldAll, ZoomIn, ZoomOut, ZoomReset,
+    ZoomWindow,
 };
 
 /// Maps `editor.indent_wrapped_lines` onto the engine's wrapping indent.
@@ -118,10 +119,25 @@ fn line_change_color(kind: git::LineKind, cx: &App) -> Hsla {
     }
 }
 
+/// The row background for a changed line: its gutter color at low alpha, so
+/// the band reads as information while the text over it stays legible.
+fn line_change_background(kind: git::LineKind, cx: &App) -> Hsla {
+    line_change_color(kind, cx).opacity(0.12)
+}
+
+/// Converts git's 1-based line numbers into the editor's zero-based rows.
+fn decoration_rows(lines: &[(u32, git::LineKind)]) -> Vec<(usize, git::LineKind)> {
+    lines
+        .iter()
+        .map(|(line, kind)| (line.saturating_sub(1) as usize, *kind))
+        .collect()
+}
+
 /// Drops a tab's gutter marks, for a file git cannot describe. The strip stays
 /// reserved, so the line numbers keep their place.
 fn clear_gutter_marks(document: &mut Document, cx: &mut App) {
     document.set_gutter(Vec::new(), cx);
+    document.set_line_decorations(Vec::new(), cx);
 }
 
 /// The native window title: the app name, the active workspace when one is
@@ -563,7 +579,8 @@ impl TeakApp {
                         .map(|(ix, path, text, status)| {
                             let changes = git::line_changes(&path, &text, status);
                             let lines = git::gutter_lines(&changes, &text);
-                            (ix, git::gutter_ranges(&lines, &text))
+                            let ranges = git::gutter_ranges(&lines, &text);
+                            (ix, ranges, lines)
                         })
                         .collect::<Vec<_>>()
                 })
@@ -572,8 +589,8 @@ impl TeakApp {
                 if this.git_marks_generation != generation {
                     return;
                 }
-                for (ix, ranges) in spans {
-                    this.paint_git_marks(ix, ranges, cx);
+                for (ix, ranges, lines) in spans {
+                    this.paint_git_marks(ix, ranges, lines, cx);
                 }
             });
         })
@@ -619,11 +636,13 @@ impl TeakApp {
         self.git_marks_generation
     }
 
-    /// Replaces one tab's gutter with the lines read from its buffer.
+    /// Replaces one tab's gutter and change backgrounds with the lines read
+    /// from its buffer.
     fn paint_git_marks(
         &mut self,
         ix: usize,
         ranges: Vec<(Range<usize>, git::LineKind)>,
+        lines: Vec<(u32, git::LineKind)>,
         cx: &mut Context<Self>,
     ) {
         let marks: Vec<(Range<usize>, Hsla)> = ranges
@@ -638,6 +657,8 @@ impl TeakApp {
             .map(|(range, color)| GutterDecoration::new(range).with_color(color))
             .collect();
         tab.document.set_gutter(marks, cx);
+        tab.document
+            .set_line_decorations(decoration_rows(&lines), cx);
     }
 
     fn active(&self) -> Option<&OpenTab> {
@@ -935,6 +956,28 @@ impl TeakApp {
     ) {
         let enabled = !self.settings.values.editor.folding();
         self.set_editor_flag("folding", |e| &mut e.folding, enabled, window, cx);
+    }
+
+    fn on_fold_all(&mut self, _: &FoldAll, _window: &mut Window, cx: &mut Context<Self>) {
+        if !self.settings.values.editor.folding() {
+            return;
+        }
+        if let Some(tab) = self.active() {
+            tab.document
+                .editor
+                .update(cx, |state, cx| state.fold_all(cx));
+        }
+    }
+
+    fn on_unfold_all(&mut self, _: &UnfoldAll, _window: &mut Window, cx: &mut Context<Self>) {
+        if !self.settings.values.editor.folding() {
+            return;
+        }
+        if let Some(tab) = self.active() {
+            tab.document
+                .editor
+                .update(cx, |state, cx| state.unfold_all(cx));
+        }
     }
 
     fn on_toggle_auto_close(
@@ -1652,6 +1695,8 @@ impl Render for TeakApp {
             .on_action(cx.listener(Self::on_toggle_line_numbers))
             .on_action(cx.listener(Self::on_toggle_indent_guides))
             .on_action(cx.listener(Self::on_toggle_folding))
+            .on_action(cx.listener(Self::on_fold_all))
+            .on_action(cx.listener(Self::on_unfold_all))
             .on_action(cx.listener(Self::on_toggle_auto_close))
             .on_action(cx.listener(Self::on_toggle_smart_indent))
             .on_action(cx.listener(Self::on_toggle_markdown_preview))
@@ -1777,9 +1822,11 @@ mod tests {
     use gpui_kit::test::TestWindowExt as _;
     use gpui_kit::{AppContext as _, TestAppContext};
 
+    use super::decoration_rows;
     use super::git_may_have_changed;
     use super::test_support::{open_app, open_app_in};
     use super::window_title;
+    use crate::git::LineKind;
     use crate::session::WindowSession;
 
     /// A workspace stays in the title whichever tab is focused, so two windows
@@ -1828,6 +1875,23 @@ mod tests {
                 "-qm",
                 "init",
             ])
+    }
+
+    /// Git reports 1-based lines; the editor paints zero-based rows.
+    #[test]
+    fn git_lines_become_zero_based_decoration_rows() {
+        assert_eq!(
+            decoration_rows(&[
+                (1, LineKind::Added),
+                (12, LineKind::Modified),
+                (3, LineKind::Deleted),
+            ]),
+            vec![
+                (0, LineKind::Added),
+                (11, LineKind::Modified),
+                (2, LineKind::Deleted),
+            ]
+        );
     }
 
     /// The marks follow the buffer, not just the file on disk, so an unsaved

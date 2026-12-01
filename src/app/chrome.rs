@@ -52,6 +52,9 @@ pub(super) struct Chrome {
     /// `Some(true)` means every dragged path is a folder, so the drop hint can
     /// say what will happen; `None` means no external drag is running.
     external_drag: Option<bool>,
+    /// The latest outcome a screen reader should announce: a save or a
+    /// Replace All. It is not shown; the status bar has its own readouts.
+    live_status: SharedString,
 }
 
 impl Chrome {
@@ -65,6 +68,7 @@ impl Chrome {
             selected: 0,
             counts: None,
             external_drag: None,
+            live_status: SharedString::default(),
         }
     }
 
@@ -92,6 +96,17 @@ impl Chrome {
 
     pub(super) fn set_busy(&mut self, busy: Option<SharedString>) {
         self.busy = busy;
+    }
+
+    /// The latest outcome to announce to assistive technology.
+    pub(super) fn live_status(&self) -> &SharedString {
+        &self.live_status
+    }
+
+    /// Records an outcome for assistive technology to announce. The text is
+    /// rendered in a live region, not in the visible status bar.
+    pub(super) fn set_live_status(&mut self, status: impl Into<SharedString>) {
+        self.live_status = status.into();
     }
 
     /// The caret position shown in the status bar, 1-based.

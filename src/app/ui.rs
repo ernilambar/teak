@@ -13,6 +13,7 @@ use gpui_kit::component::{
     input::{self, Editor},
     kbd::Kbd,
     list::ListItem,
+    live_region::LiveRegion,
     menu::{ContextMenuExt as _, DropdownMenu as _, PopupMenuItem},
     resizable::{ResizableState, h_resizable, resizable_panel},
     scroll::ScrollableElement as _,
@@ -1117,11 +1118,15 @@ impl TeakApp {
                             this.move_entry(move_path.clone(), window, cx)
                         });
                     }))
-                    .item(PopupMenuItem::new("Delete").on_click(move |_, window, cx| {
-                        delete_entity.update(cx, |this, cx| {
-                            this.delete_entry(delete_path.clone(), window, cx)
-                        });
-                    }))
+                    .item(
+                        PopupMenuItem::new("Delete")
+                            .danger()
+                            .on_click(move |_, window, cx| {
+                                delete_entity.update(cx, |this, cx| {
+                                    this.delete_entry(delete_path.clone(), window, cx)
+                                });
+                            }),
+                    )
                 }
             })
             .into_any_element()
@@ -1511,6 +1516,15 @@ impl TeakApp {
             .right(language_button)
             .right(divider())
             .right(save_status)
+            // Kept out of sight: VoiceOver reads a save or Replace All as it
+            // settles without the visible status bar growing a line for it.
+            .right(
+                LiveRegion::new("status-live", self.chrome.live_status().clone())
+                    .absolute()
+                    .w(px(0.))
+                    .h(px(0.))
+                    .overflow_hidden(),
+            )
     }
 }
 

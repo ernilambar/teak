@@ -36,7 +36,7 @@ use crate::{
     ConvertToKebabCase, ConvertToLowercase, ConvertToPascalCase, ConvertToSnakeCase,
     ConvertToTitleCase, ConvertToUppercase, CopyFileName, CopyFilePath, CopyLineDown, CopyLineUp,
     CopyRelativePath, DeleteLine, FindAndReplaceInEditor, FindInEditor, FindInFiles, FindNextField,
-    FindNextInEditor, FindPreviousField, FindPreviousInEditor, GoToLine, Hide, HideOthers,
+    FindNextInEditor, FindPreviousField, FindPreviousInEditor, FoldAll, GoToLine, Hide, HideOthers,
     InsertLineAbove, InsertLineBelow, InstallCli, JoinLines, JumpToTab, MinimizeWindow,
     MoveLineDown, MoveLineUp, MoveTabToNewWindow, NewFile, NewWindow, NextResult, NextTab,
     OpenDefaultSettings, OpenFile, OpenFolderInNewWindow, OpenKeybindings, OpenPath,
@@ -46,7 +46,7 @@ use crate::{
     ShowChanges, ShowExplorer, SplitSelectionIntoLines, THEME_CHOICES, ToggleAutoClose,
     ToggleFolding, ToggleFullScreen, ToggleIndentGuides, ToggleLineComment, ToggleLineNumbers,
     ToggleMarkdownPreview, ToggleSidebar, ToggleSmartIndent, ToggleWhitespace, ToggleWordWrap,
-    TrimTrailingWhitespace, ZoomIn, ZoomOut, ZoomReset, ZoomWindow,
+    TrimTrailingWhitespace, UnfoldAll, ZoomIn, ZoomOut, ZoomReset, ZoomWindow,
 };
 
 /// gpui-kit's editor key context. Its `CONTEXT` constant is private, so the
@@ -679,7 +679,7 @@ static COMMANDS: &[Command] = &[
         make: || Box::new(ShowExplorer),
         bindings: &[("secondary-shift-e", Scope::Global)],
         menu: Some((MenuKind::View, 1)),
-        palette: Some((PaletteGroup::View, 15)),
+        palette: Some((PaletteGroup::View, 17)),
         keywords: &["files", "tree", "sidebar"],
     },
     Command {
@@ -687,7 +687,7 @@ static COMMANDS: &[Command] = &[
         make: || Box::new(ShowChanges),
         bindings: &[("ctrl-shift-g", Scope::Global)],
         menu: Some((MenuKind::View, 1)),
-        palette: Some((PaletteGroup::View, 16)),
+        palette: Some((PaletteGroup::View, 18)),
         keywords: &["git", "diff", "source control", "scm"],
     },
     Command {
@@ -766,12 +766,28 @@ static COMMANDS: &[Command] = &[
         keywords: &["collapse", "fold", "outline"],
     },
     Command {
+        label: "Fold All",
+        make: || Box::new(FoldAll),
+        bindings: NO_KEYS,
+        menu: None,
+        palette: Some((PaletteGroup::View, 10)),
+        keywords: &["collapse", "fold"],
+    },
+    Command {
+        label: "Unfold All",
+        make: || Box::new(UnfoldAll),
+        bindings: NO_KEYS,
+        menu: None,
+        palette: Some((PaletteGroup::View, 11)),
+        keywords: &["expand", "unfold"],
+    },
+    Command {
         label: "Toggle Preview",
         make: || Box::new(ToggleMarkdownPreview),
         // `⇧⌘V` is Paste and Match Style system-wide; leave it free.
         bindings: &[("ctrl-secondary-v", Scope::Global)],
         menu: Some((MenuKind::View, 3)),
-        palette: Some((PaletteGroup::View, 10)),
+        palette: Some((PaletteGroup::View, 12)),
         keywords: &["markdown", "render"],
     },
     Command {
@@ -779,7 +795,7 @@ static COMMANDS: &[Command] = &[
         make: || Box::new(ToggleAutoClose),
         bindings: NO_KEYS,
         menu: None,
-        palette: Some((PaletteGroup::View, 11)),
+        palette: Some((PaletteGroup::View, 13)),
         keywords: &["pairs", "parens"],
     },
     Command {
@@ -787,7 +803,7 @@ static COMMANDS: &[Command] = &[
         make: || Box::new(ToggleSmartIndent),
         bindings: NO_KEYS,
         menu: None,
-        palette: Some((PaletteGroup::View, 12)),
+        palette: Some((PaletteGroup::View, 14)),
         keywords: &["indentation", "auto indent"],
     },
     Command {
@@ -798,7 +814,7 @@ static COMMANDS: &[Command] = &[
             ("ctrl-tab", Scope::Global),
         ],
         menu: Some((MenuKind::View, 4)),
-        palette: Some((PaletteGroup::View, 13)),
+        palette: Some((PaletteGroup::View, 15)),
         keywords: &["switch", "cycle"],
     },
     Command {
@@ -809,7 +825,7 @@ static COMMANDS: &[Command] = &[
             ("ctrl-shift-tab", Scope::Global),
         ],
         menu: Some((MenuKind::View, 4)),
-        palette: Some((PaletteGroup::View, 14)),
+        palette: Some((PaletteGroup::View, 16)),
         keywords: &["switch", "cycle"],
     },
     // Window
@@ -2040,7 +2056,7 @@ mod tests {
     #[test]
     fn surface_sizes_are_pinned() {
         assert_eq!(COMMANDS.iter().filter(|c| c.menu.is_some()).count(), 83);
-        assert_eq!(COMMANDS.iter().filter(|c| c.palette.is_some()).count(), 81);
+        assert_eq!(COMMANDS.iter().filter(|c| c.palette.is_some()).count(), 83);
     }
 
     /// The palette ranks its own rows, so an initialism has to work: the
