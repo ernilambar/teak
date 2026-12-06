@@ -1,6 +1,10 @@
-# Teak
+<p align="center">
+  <img src="assets/icon.png" alt="Teak icon" width="128">
+</p>
 
-A fast, native text editor for macOS.
+<h1 align="center">Teak</h1>
+
+<p align="center">A fast, native text editor for macOS.</p>
 
 ## Screenshot
 
