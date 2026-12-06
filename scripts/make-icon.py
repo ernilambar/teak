@@ -24,24 +24,21 @@ SS = 2  # supersample factor for edge smoothing
 # Container (macOS squircle) --------------------------------------------------
 BOX0 = 64
 BOX1 = 960
-RADIUS = 200
-BG_TOP = (30, 72, 130)      # #1E4882
-BG_BOTTOM = (26, 62, 112)   # #1A3E70
+RADIUS = 204
+BG_TOP = (23, 83, 143)      # #17538F
+BG_BOTTOM = (12, 39, 71)    # #0C2747
 
 # Letterform "T" -------------------------------------------------------------
-LT_TOP = 225
-LT_BOTTOM = 825             # total height 600
-BAR_X0, BAR_X1 = 252, 772   # crossbar width 520
-BAR_Y0, BAR_Y1 = 225, 385   # crossbar thickness 160
-SERIF_W = 72
-SERIF_Y0, SERIF_Y1 = 199, 411
-STEM_X0, STEM_X1 = 412, 612  # stem width 200
-FOOT_X0, FOOT_X1 = 387, 637
-FOOT_Y0, FOOT_R = 710, 16
-FG_TOP = (160, 224, 255)    # #A0E0FF
-FG_BOTTOM = (96, 160, 255)  # #60A0FF
+BAR_X0, BAR_X1 = 242, 782   # crossbar width 540
+BAR_Y0, BAR_Y1 = 238, 388   # crossbar thickness 150
+STEM_X0, STEM_X1 = 444, 580  # stem width 136
+LT_TOP, LT_BOTTOM = 238, 800
+EDGE_R = 20                 # corner radius of the letter's edges
+FG_TOP = (207, 240, 255)    # #CFF0FF
+FG_BOTTOM = (86, 166, 255)  # #56A6FF
+FG_Y0, FG_Y1 = 236, 800     # vertical extent of the letter gradient
 
-SHADOW = (16, 32, 64)       # #102040
+SHADOW = (6, 20, 38)        # #061426
 
 
 def write_png(path, width, height, rgba):
@@ -78,42 +75,17 @@ def _in_rounded_rect(x, y, x0, y0, x1, y1, r):
     return dx * dx + dy * dy <= r * r
 
 
-def _in_rect(x, y, x0, y0, x1, y1):
-    return x0 <= x <= x1 and y0 <= y <= y1
-
-
-def _in_foot(x, y):
-    if not (FOOT_X0 <= x <= FOOT_X1 and FOOT_Y0 <= y <= LT_BOTTOM):
-        return False
-    if y > LT_BOTTOM - FOOT_R:
-        if x < FOOT_X0 + FOOT_R:
-            dx = x - (FOOT_X0 + FOOT_R)
-            dy = y - (LT_BOTTOM - FOOT_R)
-            return dx * dx + dy * dy <= FOOT_R * FOOT_R
-        if x > FOOT_X1 - FOOT_R:
-            dx = x - (FOOT_X1 - FOOT_R)
-            dy = y - (LT_BOTTOM - FOOT_R)
-            return dx * dx + dy * dy <= FOOT_R * FOOT_R
-    return True
-
-
 def _in_letter(x, y):
-    if _in_rect(x, y, BAR_X0, BAR_Y0, BAR_X1, BAR_Y1):
+    if _in_rounded_rect(x, y, BAR_X0, BAR_Y0, BAR_X1, BAR_Y1, EDGE_R):
         return True
-    if _in_rect(x, y, BAR_X0, SERIF_Y0, BAR_X0 + SERIF_W, SERIF_Y1):
-        return True
-    if _in_rect(x, y, BAR_X1 - SERIF_W, SERIF_Y0, BAR_X1, SERIF_Y1):
-        return True
-    if _in_rect(x, y, STEM_X0, LT_TOP, STEM_X1, LT_BOTTOM):
-        return True
-    return _in_foot(x, y)
+    return _in_rounded_rect(x, y, STEM_X0, LT_TOP, STEM_X1, LT_BOTTOM, EDGE_R)
 
 
 def render(size):
     s = size * SS
     inv = 1.0 / (SS * SS)
     span = float(BOX1 - BOX0)
-    tspan = float(LT_BOTTOM - LT_TOP)
+    tspan = float(FG_Y1 - FG_Y0)
 
     out = bytearray(size * size * 4)
     mask = [0.0] * (size * size)
@@ -134,7 +106,7 @@ def render(size):
                         continue
                     cont += 1
                     if _in_letter(x, y):
-                        t = _clamp01((y - LT_TOP) / tspan)
+                        t = _clamp01((y - FG_Y0) / tspan)
                         tr += FG_TOP[0] + (FG_BOTTOM[0] - FG_TOP[0]) * t
                         tg += FG_TOP[1] + (FG_BOTTOM[1] - FG_TOP[1]) * t
                         tb += FG_TOP[2] + (FG_BOTTOM[2] - FG_TOP[2]) * t
@@ -195,10 +167,10 @@ def _box_v(src, size, r):
 
 
 def apply_shadow(out, mask, size):
-    r = max(1, int(size * 0.018))
+    r = max(1, round(size * 0.0123))
     blur = _box_h(_box_v(_box_h(_box_v(_box_h(_box_v(mask, size, r), size, r), size, r), size, r), size, r), size, r)
-    dy = max(1, int(size * 0.013))
-    strength = 0.38
+    dy = max(1, round(size * 0.0156))
+    strength = 0.45
     for oy in range(size):
         sy = oy - dy
         if sy < 0:
