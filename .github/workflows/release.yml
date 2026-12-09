@@ -90,3 +90,11 @@ jobs:
           else
             gh release create "$TAG" dist/* --title "$TAG" --generate-notes
           fi
+
+      - name: Bump Homebrew tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh workflow run bump.yml --repo ernilambar/homebrew-tap \
+            -f formula=teak -f kind=cask -f version="${TAG#v}"
