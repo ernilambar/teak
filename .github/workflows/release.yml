@@ -40,6 +40,11 @@ jobs:
             exit 1
           fi
 
+      - name: Validate changelog
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: npx --yes @nilambar/flatlog@3.0.0 validate "${TAG#v}"
+
   build:
     name: Build (macOS arm64)
     needs: verify
@@ -74,10 +79,31 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
+
+      - name: Build release body
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
+          [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
+          previous="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
+          {
+            printf '%s\n' "$notes"
+            if [ -n "$previous" ] && [ "$previous" != "$TAG" ]; then
+              printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$TAG"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
 
       - name: Publish
         env:
@@ -87,8 +113,10 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
           else
-            gh release create "$TAG" dist/* --title "$TAG" --generate-notes
+            gh release create "$TAG" dist/* --title "$TAG" \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
 
       - name: Bump Homebrew tap

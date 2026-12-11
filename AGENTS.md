@@ -165,18 +165,29 @@ in headless environments.
 output, and the bundle's `Info.plist` read it at build time; never hardcode a version
 anywhere else.
 
+`CHANGELOG.md` is managed with [flatlog](https://github.com/ernilambar/flatlog) 3.x and
+is the only source of GitHub release bodies. Bullets are flat, prefixed `Added:`,
+`Changed:` or `Fixed:`, grouped in that order under each version header, and the text
+after the prefix starts with a capital letter or a backticked name. Record user-facing
+changes with `npx --yes @nilambar/flatlog@3.0.0 bullet "Added: ..."`.
+
 To release a new version:
 
 1. Bump `version` in `Cargo.toml`.
 2. Run `cargo update -p teak` so `Cargo.lock` picks up the new version (do not edit it
    by hand).
-3. If the year changed, update `copyright` under `[package.metadata.bundle]`.
-4. Pass the quality gate and report the changes.
+3. Promote the unreleased changelog block and validate it:
+   `npx --yes @nilambar/flatlog@3.0.0 release X.Y.Z`, then
+   `npx --yes @nilambar/flatlog@3.0.0 validate X.Y.Z`.
+4. If the year changed, update `copyright` under `[package.metadata.bundle]`.
+5. Pass the quality gate and report the changes.
+6. After tagging and publishing, start the next block with
+   `npx --yes @nilambar/flatlog@3.0.0 next`.
 
 The maintainer tags `vX.Y.Z` and pushes it; the tag must match the `Cargo.toml` version
-exactly. `.github/workflows/release.yml` then builds, ad-hoc signs, and publishes
-`Teak-macos-arm64.zip` to a GitHub Release. Do not rename that asset:
-`scripts/install.sh` downloads it by name.
+exactly. `.github/workflows/release.yml` then validates the changelog, builds, ad-hoc
+signs, and publishes `Teak-macos-arm64.zip` with the changelog notes to a GitHub
+Release. Do not rename that asset: `scripts/install.sh` downloads it by name.
 
 ## Quality gate
 

@@ -117,15 +117,27 @@ let cargo update `Cargo.lock`:
 cargo update -p teak
 ```
 
+Record user-facing changes in `CHANGELOG.md` with
+[flatlog](https://github.com/ernilambar/flatlog) 3.x, then promote and validate the
+release entry:
+
+```sh
+npx --yes @nilambar/flatlog@3.0.0 bullet "Added: ..."
+npx --yes @nilambar/flatlog@3.0.0 release 0.2.11
+npx --yes @nilambar/flatlog@3.0.0 validate 0.2.11
+```
+
 Run the quality gate above, then tag the release so it matches the version:
 
 ```sh
-git tag v0.1.2
-git push origin v0.1.2
+git tag v0.2.11
+git push origin v0.2.11
 ```
 
-The Release workflow checks that the tag matches `Cargo.toml`, builds and ad-hoc signs
-the app, and publishes `Teak-macos-arm64.zip` to a GitHub Release.
+The Release workflow checks that the tag matches `Cargo.toml` and that the changelog is
+valid, builds and ad-hoc signs the app, and publishes `Teak-macos-arm64.zip` with the
+changelog notes to a GitHub Release. After publishing, start the next block with
+`npx --yes @nilambar/flatlog@3.0.0 next`.
 
 ## Resources
 
