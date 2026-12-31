@@ -6,6 +6,11 @@
 
 <p align="center">A fast, native text editor for macOS.</p>
 
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/teak?label=release&color=blue)](https://github.com/ernilambar/teak/releases/latest)
+[![CI status](https://img.shields.io/github/actions/workflow/status/ernilambar/teak/lint.yml?branch=main&label=CI)](https://github.com/ernilambar/teak/actions/workflows/lint.yml)
+[![Supported platforms](https://img.shields.io/badge/platform-macOS%2015%2B-blue?logo=apple)](docs/install.md)
+[![License](https://img.shields.io/github/license/ernilambar/teak?label=license&color=blue)](LICENSE)
+
 ## Screenshot
 
 ![Screenshot](screenshot.png)
