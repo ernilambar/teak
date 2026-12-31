@@ -6,33 +6,27 @@
 
 <p align="center">A fast, native text editor for macOS.</p>
 
-[![Latest release](https://img.shields.io/github/v/release/ernilambar/teak?label=release&color=blue)](https://github.com/ernilambar/teak/releases/latest)
-[![CI status](https://img.shields.io/github/actions/workflow/status/ernilambar/teak/lint.yml?branch=main&label=CI)](https://github.com/ernilambar/teak/actions/workflows/lint.yml)
-[![Supported platforms](https://img.shields.io/badge/platform-macOS%2015%2B-blue?logo=apple)](docs/install.md)
-[![License](https://img.shields.io/github/license/ernilambar/teak?label=license&color=blue)](LICENSE)
+<p align="center">
+  <a href="https://github.com/ernilambar/teak/releases/latest"><img src="https://img.shields.io/github/v/release/ernilambar/teak?label=release&color=blue" alt="Latest release"></a>
+  <a href="https://github.com/ernilambar/teak/actions/workflows/lint.yml"><img src="https://img.shields.io/github/actions/workflow/status/ernilambar/teak/lint.yml?branch=main&label=CI" alt="CI status"></a>
+  <a href="docs/install.md"><img src="https://img.shields.io/badge/platform-macOS%2015%2B-blue?logo=apple" alt="Supported platforms"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ernilambar/teak?label=license&color=blue" alt="License"></a>
+</p>
 
-## Screenshot
-
-![Screenshot](screenshot.png)
+<p align="center">
+  <img src="screenshot.png" alt="Screenshot" width="100%" style="max-width: 900px; height: auto;">
+</p>
 
 ## Features
 
 - Tabs and syntax highlighting
 - File explorer sidebar with git status marks
-- Changed lines marked in the editor gutter while you type, before saving
-- Git branch, with ahead/behind counts, in the status bar
-- Watches open folders, so changes made by other programs show up on their own
-- Drag files and folders in from Finder; hold Option to open them in a new window
 - Command palette (`Cmd+Shift+P`), ranked the same way as Quick Open
 - Quick Open (`Cmd+P`) to fuzzy-find files, by file name or by path
-- Open Recent (`Ctrl+R`) to jump back to a recent folder or file
 - Custom keybindings in `keybindings.json`, in VS Code's format
 - Find and Replace in Files (`Cmd+Shift+F`), with regex and globs
 - Markdown preview (`Cmd+Shift+V`)
-- Image viewer for PNG, JPEG, GIF, WebP, BMP, TIFF and ICO — fitted to the pane,
-  `Cmd`-scroll to zoom, double-click to toggle fit and actual size
-- Restores your tabs and folders on relaunch
-- `teak` command to open files from the terminal
+- Image viewer for common formats, with zoom and fit controls
 - Light, dark, and system themes
 
 ## Requirements
@@ -60,8 +54,7 @@ This installs the app into `/Applications`.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to
-build it from source.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build from source.
 
 ## License
 
