@@ -122,9 +122,9 @@ Record user-facing changes in `CHANGELOG.md` with
 release entry:
 
 ```sh
-npx --yes @nilambar/flatlog@3.0.0 bullet "Added: ..."
-npx --yes @nilambar/flatlog@3.0.0 release 0.2.11
-npx --yes @nilambar/flatlog@3.0.0 validate 0.2.11
+npx --yes @nilambar/flatlog@3.3.0 bullet "Added: ..."
+npx --yes @nilambar/flatlog@3.3.0 release 0.2.11
+npx --yes @nilambar/flatlog@3.3.0 validate 0.2.11
 ```
 
 Run the quality gate above, then tag the release so it matches the version:
@@ -137,7 +137,7 @@ git push origin v0.2.11
 The Release workflow checks that the tag matches `Cargo.toml` and that the changelog is
 valid, builds and ad-hoc signs the app, and publishes `Teak-macos-arm64.zip` with the
 changelog notes to a GitHub Release. After publishing, start the next block with
-`npx --yes @nilambar/flatlog@3.0.0 next`.
+`npx --yes @nilambar/flatlog@3.3.0 next`.
 
 ## Resources
 

@@ -169,7 +169,7 @@ anywhere else.
 is the only source of GitHub release bodies. Bullets are flat, prefixed `Added:`,
 `Changed:` or `Fixed:`, grouped in that order under each version header, and the text
 after the prefix starts with a capital letter or a backticked name. Record user-facing
-changes with `npx --yes @nilambar/flatlog@3.0.0 bullet "Added: ..."`.
+changes with `npx --yes @nilambar/flatlog@3.3.0 bullet "Added: ..."`.
 
 To release a new version:
 
@@ -177,12 +177,12 @@ To release a new version:
 2. Run `cargo update -p teak` so `Cargo.lock` picks up the new version (do not edit it
    by hand).
 3. Promote the unreleased changelog block and validate it:
-   `npx --yes @nilambar/flatlog@3.0.0 release X.Y.Z`, then
-   `npx --yes @nilambar/flatlog@3.0.0 validate X.Y.Z`.
+   `npx --yes @nilambar/flatlog@3.3.0 release X.Y.Z`, then
+   `npx --yes @nilambar/flatlog@3.3.0 validate X.Y.Z`.
 4. If the year changed, update `copyright` under `[package.metadata.bundle]`.
 5. Pass the quality gate and report the changes.
 6. After tagging and publishing, start the next block with
-   `npx --yes @nilambar/flatlog@3.0.0 next`.
+   `npx --yes @nilambar/flatlog@3.3.0 next`.
 
 The maintainer tags `vX.Y.Z` and pushes it; the tag must match the `Cargo.toml` version
 exactly. `.github/workflows/release.yml` then validates the changelog, builds, ad-hoc

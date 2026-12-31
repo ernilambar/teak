@@ -43,7 +43,7 @@ jobs:
       - name: Validate changelog
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
-        run: npx --yes @nilambar/flatlog@3.0.0 validate "${TAG#v}"
+        run: npx --yes @nilambar/flatlog@3.3.0 validate "${TAG#v}"
 
   build:
     name: Build (macOS arm64)
@@ -94,7 +94,7 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           version="${TAG#v}"
-          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
+          notes="$(npx --yes @nilambar/flatlog@3.3.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
           previous="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
           {
