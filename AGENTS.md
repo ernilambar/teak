@@ -33,6 +33,7 @@ Run every command from the repository root.
 - Lint: `cargo clippy --all-targets -- -D warnings`
 - Format: `cargo fmt`
 - Format check: `cargo fmt --check`
+- Markdown format: `npx prettier@3 --write "**/*.md"` after editing any Markdown file
 - Typecheck: `cargo check`
 - Run the app: `cargo run`
 - Perf budgets: `cargo test --release bench_ -- --ignored --nocapture`
@@ -141,7 +142,7 @@ in headless environments.
   layer replaces that theme wholesale on every projection;
   `theme::apply_cursor` is what sets it, from `editor.cursor_width`.
   Never edit `vendor/` without regenerating the patch: `./scripts/vendor-gpui-base.sh
-  --diff`. After bumping `gpui-kit`, run `cargo fetch`, then
+--diff`. After bumping `gpui-kit`, run `cargo fetch`, then
   `./scripts/vendor-gpui-base.sh <version>` with the gpui-base version from `Cargo.lock`;
   a version mismatch makes Cargo ignore the patch. If the patch no longer applies, re-add the
   change by hand in the fresh copy and run `--diff`.
@@ -169,7 +170,7 @@ anywhere else.
 is the only source of GitHub release bodies. Bullets are flat, prefixed `Added:`,
 `Changed:` or `Fixed:`, grouped in that order under each version header, and the text
 after the prefix starts with a capital letter or a backticked name. Record user-facing
-changes with `npx --yes @nilambar/flatlog@3.3.0 bullet "Added: ..."`.
+changes with `npx --yes @nilambar/flatlog@3.4.0 bullet "Added: ..."`.
 
 To release a new version:
 
@@ -177,12 +178,12 @@ To release a new version:
 2. Run `cargo update -p teak` so `Cargo.lock` picks up the new version (do not edit it
    by hand).
 3. Promote the unreleased changelog block and validate it:
-   `npx --yes @nilambar/flatlog@3.3.0 release X.Y.Z`, then
-   `npx --yes @nilambar/flatlog@3.3.0 validate X.Y.Z`.
+   `npx --yes @nilambar/flatlog@3.4.0 release X.Y.Z`, then
+   `npx --yes @nilambar/flatlog@3.4.0 validate X.Y.Z`.
 4. If the year changed, update `copyright` under `[package.metadata.bundle]`.
 5. Pass the quality gate and report the changes.
 6. After tagging and publishing, start the next block with
-   `npx --yes @nilambar/flatlog@3.3.0 next`.
+   `npx --yes @nilambar/flatlog@3.4.0 next`.
 
 The maintainer tags `vX.Y.Z` and pushes it; the tag must match the `Cargo.toml` version
 exactly. `.github/workflows/release.yml` then validates the changelog, builds, ad-hoc
@@ -198,6 +199,7 @@ cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 cargo build
+npx prettier@3 --check "**/*.md"
 ```
 
 A future-incompatibility warning from the transitive `block` crate is expected and is not

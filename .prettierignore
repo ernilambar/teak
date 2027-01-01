@@ -1,0 +1,5 @@
+# Vendored upstream documentation.
+vendor/
+
+# Prettier rewrites embedded JSONC examples (adds trailing commas).
+docs/themes.md

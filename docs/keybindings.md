@@ -17,14 +17,14 @@ The file is an array of entries, the same shape VS Code uses:
 
 ```json
 [
-  // Press cmd+shift+p for the command palette.
-  { "key": "cmd+shift+p", "command": "Command Palette…" },
+	// Press cmd+shift+p for the command palette.
+	{ "key": "cmd+shift+p", "command": "Command Palette…" },
 
-  // Take every key away from New File.
-  { "key": "", "command": "-New File" },
+	// Take every key away from New File.
+	{ "key": "", "command": "-New File" },
 
-  // Bind a command that has no default key.
-  { "key": "ctrl+alt+b", "command": "Toggle Sidebar" }
+	// Bind a command that has no default key.
+	{ "key": "ctrl+alt+b", "command": "Toggle Sidebar" }
 ]
 ```
 
@@ -39,13 +39,13 @@ Comments (`//` and `/* */`) and trailing commas are allowed.
 
 Write modifiers and one key with `+`:
 
-| Written | Meaning |
-| --- | --- |
-| `cmd` | Command on macOS |
-| `ctrl` | Control |
-| `alt` | Option |
-| `shift` | Shift |
-| `fn` | Function |
+| Written | Meaning          |
+| ------- | ---------------- |
+| `cmd`   | Command on macOS |
+| `ctrl`  | Control          |
+| `alt`   | Option           |
+| `shift` | Shift            |
+| `fn`    | Function         |
 
 Examples: `cmd+shift+p`, `ctrl+alt+up`, `cmd+/`. The gpui spelling
 (`secondary-shift-p`) is accepted too.
