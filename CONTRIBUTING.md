@@ -1,143 +1,49 @@
 # Contributing
 
 Contributions are welcome from anyone — bug reports, fixes, documentation, and feature
-work. This guide covers setting up the project, making changes, and running the checks
-required before a pull request.
+work. See [AGENTS.md](AGENTS.md) for setup, commands, conventions and the quality gate.
 
 ## Who can contribute
 
-Anyone. The project is maintained by
-[Nilambar Sharma](https://nilambar.net/) ([@ernilambar](https://github.com/ernilambar)),
-but external contributions are encouraged.
-If you are planning a larger change, open an issue to discuss the approach first so we
-can agree on the direction before you write code.
+Anyone. The project is maintained by [Nilambar Sharma](https://nilambar.net/)
+([@ernilambar](https://github.com/ernilambar)), but external contributions are encouraged.
+If you are planning a larger change, open an issue to discuss the approach first so we can
+agree on the direction before you write code.
 
-## Install
-
-### Requirements
-
-- Rust 1.100 or later — install with [rustup](https://rustup.rs)
-- macOS 15 or later
-- Xcode Command Line Tools — `xcode-select --install`
-- `rustfmt` and `clippy` components — `rustup component add rustfmt clippy`
-
-### Set up
-
-```sh
-git clone git@github.com:ernilambar/teak.git
-cd teak
-cargo build
-```
-
-The first build compiles GPUI and its dependencies and can take several minutes. Later
-builds are fast.
-
-## Fix and run
-
-```sh
-cargo run
-```
-
-This opens the native window. It requires a graphical macOS session; there is no
-headless mode yet.
-
-For a faster loop, `bacon run` (`cargo install bacon`) rebuilds and relaunches the app
-on every save.
-
-Some features only work from an app bundle: the `teak` command, Finder's "Open
-With", and files opened through LaunchServices. To test them, build, install, and
-relaunch the bundle in one step (needs `cargo install cargo-bundle`):
-
-```sh
-./scripts/dev.sh             # debug build
-./scripts/dev.sh --release   # optimized build
-./scripts/dev.sh file.txt    # relaunch and open a file
-```
-
-This replaces `/Applications/Teak.app` and kills the running copy, so save your work
-in it first.
-
-`./scripts/bundle.sh` builds a release bundle into `target/release/bundle/osx/` without
-installing it. Local bundles are only ad-hoc signed, which is enough for the machine
-that built them. Regenerate the app icon with `python3 scripts/make-icon.py`.
-
-### Code layout
-
-- `src/main.rs`: entry point, actions, and keybindings
-- `src/app/`: `TeakApp` state, split into `files.rs`, `tabs.rs`, and `ui.rs`
-- `src/cli.rs`, `src/language.rs`, `src/paths.rs`, `src/session.rs`, `src/update.rs`:
-  helpers with no GPUI dependency
-
-Add a new module only once a feature is large enough to justify the boundary.
-
-## Check locally before opening a pull request
-
-Run these from the repository root and make sure they all pass:
-
-```sh
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-cargo build
-```
-
-- `cargo fmt --check` — confirms the code matches `rustfmt` formatting.
-- `cargo clippy --all-targets -- -D warnings` — lints the crate and treats warnings as errors.
-- `cargo test` — runs the test suite.
-- `cargo build` — confirms the app still compiles.
-
-A future-incompatibility warning from a transitive dependency (`block`) is expected and
-is not caused by application code.
-
-Performance budgets are separate, because they need a release build and a quiet
-machine:
-
-```sh
-cargo test --release bench_ -- --ignored --nocapture
-```
-
-See [docs/performance.md](docs/performance.md) for the budgets, the fixtures, and
-what they do not cover. A change that regresses a ceiling should be discussed
-before it lands.
+Report bugs through [GitHub Issues](https://github.com/ernilambar/teak/issues) — include
+the Teak version, the macOS version, and steps to reproduce.
 
 ## Open a pull request
 
-- Branch off `main`, push your branch, and open a pull request against `main`.
-- Write a clear, concise commit message and pull request description explaining what
-  changed and why.
-- Make sure the checks above pass, and mention anything you could not verify locally.
+1. Branch off `main` (fork first if you lack write access).
+2. Make your changes and pass the quality gate from [AGENTS.md](AGENTS.md).
+3. Open a pull request explaining what changed and why, and mention anything you could not
+   verify locally.
 
 ## Release
 
-Maintainers only. `version` in `Cargo.toml` is the single source of truth. Bump it, then
-let cargo update `Cargo.lock`:
+Maintainers only. `version` in `Cargo.toml` is the single source of truth: the About
+dialog, `--version` output, and the bundle's `Info.plist` read it at build time, so never
+hardcode a version anywhere else.
 
-```sh
-# edit version in Cargo.toml
-cargo update -p teak
-```
-
-Record user-facing changes in `CHANGELOG.md` with
-[flatlog](https://github.com/ernilambar/flatlog) 3.x, then promote and validate the
-release entry:
-
-```sh
-npx --yes @nilambar/flatlog@3.4.0 bullet "Added: ..."
-npx --yes @nilambar/flatlog@3.4.0 release 0.2.11
-npx --yes @nilambar/flatlog@3.4.0 validate 0.2.11
-```
-
-Run the quality gate above, then tag the release so it matches the version:
-
-```sh
-git tag v0.2.11
-git push origin v0.2.11
-```
-
-The Release workflow checks that the tag matches `Cargo.toml` and that the changelog is
-valid, builds and ad-hoc signs the app, and publishes `Teak-macos-arm64.zip` with the
-changelog notes to a GitHub Release. After publishing, start the next block with
-`npx --yes @nilambar/flatlog@3.4.0 next`.
+1. Bump `version` in `Cargo.toml`, then run `cargo update -p teak` so `Cargo.lock` picks
+   up the new version (do not edit it by hand).
+2. Record user-facing changes in `CHANGELOG.md`, which is managed with
+   [flatlog](https://github.com/ernilambar/flatlog) 3.x and is the only source of GitHub
+   release bodies. Bullets are flat, prefixed `Added:`, `Changed:` or `Fixed:`, grouped in
+   that order under each version header, and the text after the prefix starts with a
+   capital letter or a backticked name:
+   `npx --yes @nilambar/flatlog@3.4.0 bullet "Added: ..."`.
+3. Promote the unreleased changelog block and validate it:
+   `npx --yes @nilambar/flatlog@3.4.0 release X.Y.Z`, then
+   `npx --yes @nilambar/flatlog@3.4.0 validate X.Y.Z`.
+4. If the year changed, update `copyright` under `[package.metadata.bundle]`.
+5. Pass the quality gate and report the changes.
+6. Tag `vX.Y.Z` and push it; the tag must match the `Cargo.toml` version exactly.
+7. `.github/workflows/release.yml` then validates the changelog, builds, ad-hoc signs, and
+   publishes `Teak-macos-arm64.zip` with the changelog notes to a GitHub Release. Do not
+   rename that asset: `scripts/install.sh` downloads it by name.
+8. Start the next block with `npx --yes @nilambar/flatlog@3.4.0 next`.
 
 ## Resources
 
